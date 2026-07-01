@@ -1,0 +1,121 @@
+{% extends "layout.html" %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+
+<!-- ══ HERO SLIDESHOW ══════════════════════════════════════════ -->
+<section class="hero" id="heroSection" style="position:relative;">
+  {% for movie in trending[:5] %}
+  <div class="hero-slide" style="display:none;position:absolute;inset:0;" data-id="{{ movie.id }}">
+    <div class="hero-bg" style="background-image:url('{{ movie.backdrop_url }}')"></div>
+    <div class="hero-content">
+      <div class="hero-badge">
+        <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" fill="currentColor" viewBox="0 0 16 16">
+          <path d="M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z"/>
+        </svg>
+        Trending This Week
+      </div>
+      <h1 class="hero-title">{{ movie.title }}</h1>
+      <div class="hero-meta">
+        <span class="rating">
+          <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" viewBox="0 0 16 16">
+            <path d="M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z"/>
+          </svg>
+          {{ "%.1f"|format(movie.vote_average) }}
+        </span>
+        <span>{{ movie.release_date[:4] if movie.release_date else "—" }}</span>
+      </div>
+      <p class="hero-overview">{{ movie.overview }}</p>
+      <div class="hero-actions">
+        <a href="{{ url_for('movie_detail', movie_id=movie.id) }}" class="btn btn-primary btn-lg">
+          View Details
+        </a>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</section>
+
+<div class="container">
+
+  {% if not trending and not popular and not top_rated and not now_playing %}
+  <section class="section">
+    <div class="empty-state">
+      <div class="empty-title">OMDb movies could not be loaded</div>
+      <p class="empty-text">
+        Check your OMDB_API_KEY in .env and make sure this machine can reach www.omdbapi.com.
+      </p>
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- ══ POPULAR ════════════════════════════════════════════════ -->
+  <section class="section">
+    <div class="section-header">
+      <h2 class="section-title">🔥 <span>Popular</span> Now</h2>
+      <a href="{{ url_for('search', q='popular') }}" class="section-link">See all →</a>
+    </div>
+    <div class="movie-row">
+      {% for movie in popular %}
+        {% include "partials/movie_card.html" %}
+      {% endfor %}
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ══ NOW PLAYING ════════════════════════════════════════════ -->
+  <section class="section">
+    <div class="section-header">
+      <h2 class="section-title">🎬 <span>Now</span> Playing</h2>
+    </div>
+    <div class="movie-row">
+      {% for movie in now_playing %}
+        {% include "partials/movie_card.html" %}
+      {% endfor %}
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ══ TOP RATED ══════════════════════════════════════════════ -->
+  <section class="section">
+    <div class="section-header">
+      <h2 class="section-title">⭐ <span>Top</span> Rated</h2>
+    </div>
+    <div class="movie-grid">
+      {% for movie in top_rated %}
+        {% include "partials/movie_card.html" %}
+      {% endfor %}
+    </div>
+  </section>
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Hero slideshow for index page
+document.addEventListener('DOMContentLoaded', () => {
+  const slides = document.querySelectorAll('.hero-slide');
+  if (!slides.length) return;
+  let current = 0;
+
+  function showSlide(idx) {
+    slides.forEach(s => { s.style.display = 'none'; s.style.opacity = '0'; });
+    slides[idx].style.display = 'flex';
+    requestAnimationFrame(() => {
+      slides[idx].style.transition = 'opacity 0.8s ease';
+      slides[idx].style.opacity = '1';
+    });
+  }
+
+  showSlide(0);
+  setInterval(() => {
+    current = (current + 1) % slides.length;
+    showSlide(current);
+  }, 7000);
+});
+</script>
+{% endblock %}

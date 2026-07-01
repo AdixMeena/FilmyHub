@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Adix-M-HUB{% endblock %} — Your Cinematic Universe</title>
+  <meta name="description" content="Discover, track, and review movies with Adix-M-HUB." />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  {% block head %}{% endblock %}
+</head>
+<body>
+
+<!-- ── Navbar ──────────────────────────────────────────────── -->
+<nav class="navbar">
+  <a href="{{ url_for('index') }}" class="nav-brand">Adix<span>-M-</span>HUB</a>
+
+  <div class="nav-search">
+    <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" viewBox="0 0 16 16">
+      <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/>
+    </svg>
+    <input type="text" id="navSearchInput" placeholder="Search movies…"
+           value="{{ request.args.get('q', '') }}" autocomplete="off" />
+  </div>
+
+  <div class="nav-links" id="navLinks">
+    <a href="{{ url_for('index') }}"
+       class="nav-link {% if request.endpoint == 'index' %}active{% endif %}">Home</a>
+    <a href="{{ url_for('search', q='') }}"
+       class="nav-link {% if request.endpoint == 'search' %}active{% endif %}">Browse</a>
+
+    {% if session.user_id %}
+      <a href="{{ url_for('favorites') }}"
+         class="nav-link {% if request.endpoint == 'favorites' %}active{% endif %}">❤ Favorites</a>
+      <a href="{{ url_for('watchlist') }}"
+         class="nav-link {% if request.endpoint == 'watchlist' %}active{% endif %}">🎬 Watchlist</a>
+      <a href="{{ url_for('recommendations') }}"
+         class="nav-link {% if request.endpoint == 'recommendations' %}active{% endif %}">✨ For You</a>
+      <a href="{{ url_for('profile') }}"
+         class="nav-link {% if request.endpoint == 'profile' %}active{% endif %}">
+         {{ session.username[0].upper() }} {{ session.username }}
+      </a>
+      <a href="{{ url_for('logout') }}" class="nav-link">Log out</a>
+    {% else %}
+      <a href="{{ url_for('login') }}"    class="nav-link">Log in</a>
+      <a href="{{ url_for('register') }}" class="nav-link accent">Sign up</a>
+    {% endif %}
+
+    <button class="theme-toggle" id="themeToggle" title="Toggle theme" aria-label="Toggle theme">
+      <!-- Icon injected by JS -->
+      🌙
+    </button>
+  </div>
+
+  <button class="nav-hamburger" id="hamburger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- ── Page content ────────────────────────────────────────── -->
+{% block content %}{% endblock %}
+
+<!-- ── Flash toasts ────────────────────────────────────────── -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flash-container">
+      {% for category, message in messages %}
+        <div class="flash-toast alert-{{ category }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<!-- ── Footer ──────────────────────────────────────────────── -->
+<footer>
+  <div class="container footer-inner">
+    <span class="footer-brand">Adix-M-HUB</span>
+    <span class="footer-text">
+      Movie data provided by
+      <a href="https://www.omdbapi.com" target="_blank" style="color:var(--accent)">OMDb</a>
+    </span>
+    <span class="footer-text">CS50x Final Project © 2024</span>
+  </div>
+</footer>
+
+<script src="{{ url_for('static', filename='main.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

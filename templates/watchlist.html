@@ -1,0 +1,28 @@
+{% extends "layout.html" %}
+{% block title %}My Watchlist{% endblock %}
+
+{% block content %}
+<div class="container">
+  <section class="section">
+    <div class="section-header">
+      <h1 class="section-title">🎬 My <span>Watchlist</span></h1>
+      <span class="text-muted">{{ movies|length }} movie{{ 's' if movies|length != 1 }}</span>
+    </div>
+
+    {% if movies %}
+      <div class="movie-grid">
+        {% for movie in movies %}
+          {% include "partials/movie_card.html" %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-icon">📌</div>
+        <h2 class="empty-title">Your watchlist is empty</h2>
+        <p class="empty-text">Add movies you want to watch later by clicking 📌 on any movie page.</p>
+        <a href="{{ url_for('index') }}" class="btn btn-primary">Discover Movies</a>
+      </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

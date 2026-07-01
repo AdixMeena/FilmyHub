@@ -1,0 +1,117 @@
+{% extends "layout.html" %}
+{% block title %}Search{% if query %}: {{ query }}{% endif %}{% endblock %}
+
+{% block content %}
+
+<div class="search-hero">
+  <div class="container">
+    <h1 class="section-title text-center mb-2" style="font-family:'Playfair Display',serif;font-size:1.8rem;">
+      Find Your Next <span style="color:var(--accent)">Movie</span>
+    </h1>
+    <div class="search-big-input">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+        <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/>
+      </svg>
+      <input type="text" id="searchInput" value="{{ query }}"
+             placeholder="Search movies by title, genre…" autofocus />
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <section class="section">
+
+    {% if query %}
+      <p class="search-results-count mb-2">
+        {% if total_results %}
+          Found <strong>{{ total_results }}</strong> results for "<strong>{{ query }}</strong>"
+        {% else %}
+          No results found for "<strong>{{ query }}</strong>"
+        {% endif %}
+      </p>
+    {% else %}
+      <!-- Browse genres when no query -->
+      <div class="section-header mb-2">
+        <h2 class="section-title">Browse <span>Genres</span></h2>
+      </div>
+      <div class="genre-pills">
+        {% set genres = [
+          ("action","Action"),("adventure","Adventure"),("animation","Animation"),("comedy","Comedy"),
+          ("crime","Crime"),("documentary","Documentary"),("drama","Drama"),("family","Family"),
+          ("fantasy","Fantasy"),("history","History"),("horror","Horror"),("music","Music"),
+          ("mystery","Mystery"),("romance","Romance"),("sci-fi","Sci-Fi"),("thriller","Thriller"),
+          ("war","War"),("western","Western")
+        ] %}
+        {% for gid, gname in genres %}
+          <a href="{{ url_for('genre', genre_id=gid) }}" class="tag">{{ gname }}</a>
+        {% endfor %}
+      </div>
+      <div class="divider"></div>
+    {% endif %}
+
+    {% if results %}
+      <div class="movie-grid">
+        {% for movie in results %}
+          {% include "partials/movie_card.html" %}
+        {% endfor %}
+      </div>
+
+      <!-- Pagination -->
+      {% if total_pages > 1 %}
+      <div class="pagination">
+        {% if page > 1 %}
+          <a href="?q={{ query }}&page={{ page - 1 }}" class="page-btn">‹ Prev</a>
+        {% endif %}
+
+        {% for p in range([1, page-2]|max, [total_pages+1, page+3]|min) %}
+          <a href="?q={{ query }}&page={{ p }}"
+             class="page-btn {% if p == page %}current{% endif %}">{{ p }}</a>
+        {% endfor %}
+
+        {% if page < total_pages %}
+          <a href="?q={{ query }}&page={{ page + 1 }}" class="page-btn">Next ›</a>
+        {% endif %}
+      </div>
+      {% endif %}
+
+    {% elif query %}
+      <div class="empty-state">
+        <div class="empty-icon">🔍</div>
+        <h2 class="empty-title">No movies found</h2>
+        <p class="empty-text">Try a different search term or browse by genre above.</p>
+        <a href="{{ url_for('search') }}" class="btn btn-secondary">Browse All</a>
+      </div>
+    {% endif %}
+
+  </section>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Live search on input
+const inp = document.getElementById('searchInput');
+let timer;
+if (inp) {
+  inp.addEventListener('input', () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      const q = inp.value.trim();
+      window.location.href = q
+        ? `/search?q=${encodeURIComponent(q)}`
+        : '/search';
+    }, 600);
+  });
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      clearTimeout(timer);
+      const q = inp.value.trim();
+      window.location.href = q
+        ? `/search?q=${encodeURIComponent(q)}`
+        : '/search';
+    }
+  });
+}
+</script>
+{% endblock %}

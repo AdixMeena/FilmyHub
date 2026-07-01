@@ -1,0 +1,234 @@
+{% extends "layout.html" %}
+{% block title %}{{ movie.title }}{% endblock %}
+
+{% block content %}
+
+<!-- Backdrop -->
+<div class="detail-backdrop">
+  {% if movie.backdrop_url %}
+    <img src="{{ movie.backdrop_url }}" alt="{{ movie.title }} backdrop" />
+  {% endif %}
+</div>
+
+<div class="container">
+  <div class="detail-layout">
+
+    <!-- Poster -->
+    <div class="detail-poster">
+      <img src="{{ movie.poster_url }}" alt="{{ movie.title }} poster"
+           onerror="this.src='/static/images/no-poster.png'" />
+    </div>
+
+    <!-- Info -->
+    <div class="detail-info">
+
+      <!-- Genres -->
+      <div class="detail-genres">
+        {% for g in movie.get('genres', []) %}
+          <a href="{{ url_for('genre', genre_id=g.id) }}" class="tag">{{ g.name }}</a>
+        {% endfor %}
+      </div>
+
+      <h1 class="detail-title">{{ movie.title }}</h1>
+
+      {% if movie.tagline %}
+        <p class="detail-tagline">"{{ movie.tagline }}"</p>
+      {% endif %}
+
+      <!-- Stats -->
+      <div class="detail-stats">
+        <div class="stat-item">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16">
+            <path d="M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z"/>
+          </svg>
+          <span class="value">{{ "%.1f"|format(movie.vote_average) }}</span>
+          <span>/ 10</span>
+        </div>
+        {% if movie.release_date %}
+        <div class="stat-item">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16">
+            <path d="M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5M1 4v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4z"/>
+          </svg>
+          <span class="value">{{ movie.release_date }}</span>
+        </div>
+        {% endif %}
+        {% if movie.runtime %}
+        <div class="stat-item">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16">
+            <path d="M8 3.5a.5.5 0 0 0-1 0V9a.5.5 0 0 0 .252.434l3.5 2a.5.5 0 0 0 .496-.868L8 8.71z"/>
+            <path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16m7-8A7 7 0 1 1 1 8a7 7 0 0 1 14 0"/>
+          </svg>
+          <span class="value">{{ movie.runtime }} min</span>
+        </div>
+        {% endif %}
+        <div class="stat-item">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16">
+            <path d="M7 14s-1 0-1-1 1-4 5-4 5 3 5 4-1 1-1 1zm4-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6m-5.784 6A2.24 2.24 0 0 1 5 13c0-1.355.68-2.75 1.936-3.72A6.3 6.3 0 0 0 5 9c-4 0-5 3-5 4s1 1 1 1zM4.5 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5"/>
+          </svg>
+          <span class="value">{{ movie.vote_count | int | string }}</span>
+          <span>votes</span>
+        </div>
+      </div>
+
+      <p class="detail-overview">{{ movie.overview }}</p>
+
+      <!-- Action buttons -->
+      <div class="detail-actions">
+        {% if trailer %}
+          <button id="trailerBtn"
+                  class="btn btn-primary"
+                  data-trailer-key="{{ trailer.key }}">
+            ▶ Play Trailer
+          </button>
+        {% endif %}
+
+        {% if session.user_id %}
+          <button id="favBtn"
+                  class="btn btn-ghost btn-fav {% if is_favorite %}active{% endif %}"
+                  data-movie-id="{{ movie.id }}">
+            {% if is_favorite %}
+              ❤ Favorited
+            {% else %}
+              🤍 Favorite
+            {% endif %}
+          </button>
+
+          <button id="watchBtn"
+                  class="btn btn-ghost btn-watch {% if is_watchlist %}active{% endif %}"
+                  data-movie-id="{{ movie.id }}">
+            {% if is_watchlist %}
+              🔖 In Watchlist
+            {% else %}
+              📌 Watchlist
+            {% endif %}
+          </button>
+        {% else %}
+          <a href="{{ url_for('login') }}" class="btn btn-ghost">❤ Favorite</a>
+          <a href="{{ url_for('login') }}" class="btn btn-ghost">📌 Watchlist</a>
+        {% endif %}
+      </div>
+
+    </div><!-- /detail-info -->
+  </div><!-- /detail-layout -->
+
+  <!-- ══ CAST ══════════════════════════════════════════════════ -->
+  {% if cast %}
+  <section class="section">
+    <div class="section-header">
+      <h2 class="section-title">🎭 <span>Cast</span></h2>
+    </div>
+    <div class="cast-grid">
+      {% for person in cast %}
+      <div class="cast-card">
+        <div class="cast-avatar">
+          <img src="{{ person.profile_url }}" alt="{{ person.name }}"
+               onerror="this.src='/static/images/no-avatar.png'" />
+        </div>
+        <div class="cast-name">{{ person.name }}</div>
+        <div class="cast-character">{{ person.character }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <div class="divider"></div>
+
+  <!-- ══ REVIEWS ════════════════════════════════════════════════ -->
+  <section class="section">
+    <div class="section-header">
+      <h2 class="section-title">💬 <span>Reviews</span></h2>
+    </div>
+
+    {% if session.user_id %}
+    <div class="review-form-card mb-2">
+      <h3 style="font-size:1rem;font-weight:600;margin-bottom:1rem;">
+        {{ "Edit your review" if user_review else "Write a Review" }}
+      </h3>
+      <form method="POST" action="{{ url_for('submit_review', movie_id=movie.id) }}">
+        <div class="form-group">
+          <label class="form-label">Your Rating (1–10)</label>
+          <input type="number" name="rating" class="form-control"
+                 min="1" max="10" step="1"
+                 value="{{ user_rating or '' }}"
+                 placeholder="e.g. 8" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Review</label>
+          <textarea name="content" class="form-control" rows="4"
+                    placeholder="What did you think of {{ movie.title }}?"
+                    required>{{ user_review or '' }}</textarea>
+        </div>
+        <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+          <button type="submit" class="btn btn-primary">Submit Review</button>
+          {% if user_review %}
+            <form method="POST" action="{{ url_for('delete_review', movie_id=movie.id) }}"
+                  style="margin:0;" onsubmit="return confirm('Delete your review?')">
+              <button type="submit" class="btn btn-danger">Delete</button>
+            </form>
+          {% endif %}
+        </div>
+      </form>
+    </div>
+    {% else %}
+      <p class="text-muted mb-2">
+        <a href="{{ url_for('login') }}" style="color:var(--accent)">Log in</a> to write a review.
+      </p>
+    {% endif %}
+
+    {% if reviews %}
+      {% for review in reviews %}
+      <div class="review-card">
+        <div class="review-header">
+          <div>
+            <div class="review-user">{{ review.username }}</div>
+            <div class="review-date">{{ review.created_at[:10] }}</div>
+          </div>
+          <div class="review-rating">
+            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" viewBox="0 0 16 16">
+              <path d="M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z"/>
+            </svg>
+            {{ review.rating }}/10
+          </div>
+        </div>
+        <p class="review-body">{{ review.content }}</p>
+      </div>
+      {% endfor %}
+    {% else %}
+      <p class="text-muted">No reviews yet. Be the first!</p>
+    {% endif %}
+  </section>
+
+  <!-- ══ SIMILAR ════════════════════════════════════════════════ -->
+  {% if similar %}
+  <section class="section">
+    <div class="section-header">
+      <h2 class="section-title">🎥 <span>Similar</span> Movies</h2>
+    </div>
+    <div class="movie-row">
+      {% for movie in similar %}
+        {% include "partials/movie_card.html" %}
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+</div><!-- /container -->
+
+<!-- ══ TRAILER MODAL ══════════════════════════════════════════ -->
+{% if trailer %}
+<div class="modal-overlay" id="trailerModal">
+  <div class="modal-box">
+    <button class="modal-close" id="modalClose">✕</button>
+    <div class="modal-video">
+      <iframe id="trailerFrame"
+              src=""
+              allow="autoplay; encrypted-media"
+              allowfullscreen>
+      </iframe>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}

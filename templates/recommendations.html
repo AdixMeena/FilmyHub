@@ -1,0 +1,39 @@
+{% extends "layout.html" %}
+{% block title %}For You{% endblock %}
+
+{% block content %}
+
+<div class="rec-header">
+  <div class="container">
+    <h1 class="rec-title">✨ Picked <span style="color:var(--accent)">For You</span></h1>
+    <p class="rec-subtitle">
+      Based on your favorites — movies we think you'll love
+    </p>
+  </div>
+</div>
+
+<div class="container">
+  <section class="section">
+
+    {% if movies %}
+      <div class="movie-grid">
+        {% for movie in movies %}
+          {% include "partials/movie_card.html" %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-icon">🎯</div>
+        <h2 class="empty-title">No recommendations yet</h2>
+        <p class="empty-text">
+          Add a few movies to your <a href="{{ url_for('favorites') }}" style="color:var(--accent)">Favorites</a>
+          and we'll suggest movies you'll love.
+        </p>
+        <a href="{{ url_for('index') }}" class="btn btn-primary">Browse Movies</a>
+      </div>
+    {% endif %}
+
+  </section>
+</div>
+
+{% endblock %}
