@@ -1,6 +1,6 @@
 # Adix-M-HUB
 
-#### Video Demo: <URL HERE>
+#### Video Demo: https://youtu.be/cLiBNUyBJRg
 
 #### Description:
 
